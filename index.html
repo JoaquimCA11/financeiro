@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard - Controle de Gastos Pessoais</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body class="bg-gray-50 text-gray-900 min-h-screen flex flex-col">
+    <!-- Cabeçalho -->
+    <header class="bg-white shadow p-4 sticky top-0 z-30">
+      <h1 class="text-3xl font-extrabold text-center text-blue-700">
+        Controle de Gastos Pessoais
+      </h1>
+    </header>
+
+    <!-- Navbar de abas -->
+    <nav
+      class="bg-white shadow sticky top-[64px] z-20 flex justify-center gap-6 border-b border-gray-200"
+    >
+      <button
+        id="abaCadastro"
+        class="py-3 px-6 font-semibold text-blue-700 border-b-4 border-blue-700 hover:text-blue-900 transition"
+        onclick="mostrarAba('cadastro')"
+      >
+        Cadastro
+      </button>
+      <button
+        id="abaInformacoes"
+        class="py-3 px-6 font-semibold text-blue-700 border-b-4 border-blue-700 hover:text-blue-900 transition"
+        onclick="mostrarAba('informacoes')"
+      >
+        Informações
+      </button>
+    </nav>
+
+    <!-- Conteúdo principal -->
+    <main class="flex-grow max-w-7xl mx-auto p-6 grid gap-6">
+      <!-- Conteúdo Cadastro -->
+      <section
+        id="conteudoCadastro"
+        class="grid grid-cols-1 md:grid-cols-2 gap-6"
+      >
+        <!-- 1. Cadastro de Salário -->
+        <div class="bg-white p-6 rounded-xl shadow-md">
+          <h2 class="text-xl font-semibold mb-4 border-b pb-2 text-blue-700">
+            1. Cadastro de Salário
+          </h2>
+          <div class="flex gap-4 items-center">
+            <input
+              type="number"
+              id="salario"
+              class="border border-gray-300 rounded-md p-3 flex-grow focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Digite seu salário mensal"
+              min="0"
+            />
+            <button
+              onclick="salvarSalario()"
+              class="bg-blue-600 text-white px-5 py-3 rounded-md hover:bg-blue-700 transition"
+            >
+              Salvar
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Categorias e Limites -->
+        <div class="bg-white p-6 rounded-xl shadow-md flex flex-col">
+          <h2 class="text-xl font-semibold mb-4 border-b pb-2 text-blue-700">
+            2. Categorias e Limites
+          </h2>
+          <div
+            id="limites"
+            class="space-y-4 max-h-60 overflow-y-auto mb-4 flex-grow"
+          ></div>
+          <div class="flex gap-3 items-center">
+            <input
+              type="text"
+              id="novaCategoria"
+              placeholder="Nova categoria"
+              class="border border-gray-300 rounded-md p-3 flex-grow focus:outline-none focus:ring-2 focus:ring-green-500"
+            />
+            <button
+              onclick="adicionarCategoria()"
+              class="bg-green-600 text-white px-5 py-3 rounded-md hover:bg-green-700 transition"
+            >
+              Adicionar
+            </button>
+          </div>
+          <button
+            onclick="salvarLimites()"
+            class="mt-4 w-full bg-blue-600 text-white py-3 rounded-md hover:bg-blue-700 transition"
+          >
+            Salvar Limites
+          </button>
+        </div>
+      </section>
+
+      <!-- Conteúdo Informações -->
+      <section
+        id="conteudoInformacoes"
+        class="hidden grid grid-cols-1 md:grid-cols-12 gap-6"
+      >
+        <!-- Coluna esquerda: Relatório + Comparativo -->
+        <div class="md:col-span-5 flex flex-col gap-6">
+          <!-- 6. Relatório Mensal -->
+          <div class="bg-white p-6 rounded-xl shadow-md">
+            <h2 class="text-xl font-semibold mb-4 border-b pb-2 text-blue-700">
+              6. Relatório Mensal
+            </h2>
+            <div
+              id="relatorioMensal"
+              class="text-gray-800 text-lg font-medium leading-relaxed"
+            ></div>
+          </div>
+
+          <!-- 5. Comparativo por Categoria -->
+          <div class="bg-white p-6 rounded-xl shadow-md flex flex-col">
+            <h2 class="text-xl font-semibold mb-4 border-b pb-2 text-blue-700">
+              5. Comparativo por Categoria
+            </h2>
+            <ul
+              id="comparativoGastos"
+              class="list-disc list-inside mb-6 max-h-48 overflow-y-auto text-gray-700"
+            ></ul>
+            <canvas
+              id="graficoGastos"
+              class="w-full max-w-full"
+              style="height: 280px"
+            ></canvas>
+          </div>
+        </div>
+
+        <!-- Coluna direita: Registro + Histórico -->
+        <div class="md:col-span-7 flex flex-col gap-6">
+          <!-- 3. Registro de Gastos -->
+          <div class="bg-white p-6 rounded-xl shadow-md flex flex-col">
+            <h2 class="text-xl font-semibold mb-4 border-b pb-2 text-blue-700">
+              3. Registro de Gastos
+            </h2>
+            <form
+              id="formGastos"
+              class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-4"
+              onsubmit="event.preventDefault(); adicionarGasto();"
+            >
+              <input
+                type="date"
+                id="data"
+                class="border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                required
+              />
+              <input
+                type="text"
+                id="descricao"
+                placeholder="Descrição"
+                class="border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                required
+              />
+              <input
+                type="number"
+                id="valor"
+                placeholder="Valor (R$)"
+                min="0.01"
+                step="0.01"
+                class="border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                required
+              />
+              <select
+                id="categoria"
+                class="border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                required
+              ></select>
+              <div class="sm:col-span-4 flex gap-3 justify-end">
+                <button
+                  type="submit"
+                  id="btnAdicionar"
+                  class="bg-green-600 text-white px-5 py-3 rounded-md hover:bg-green-700 transition"
+                >
+                  Adicionar Gasto
+                </button>
+                <button
+                  type="button"
+                  onclick="salvarEdicaoGasto()"
+                  id="btnSalvarEdicao"
+                  class="bg-yellow-600 text-white px-5 py-3 rounded-md hover:bg-yellow-700 transition hidden"
+                >
+                  Salvar Edição
+                </button>
+                <button
+                  type="button"
+                  onclick="cancelarEdicao()"
+                  id="btnCancelarEdicao"
+                  class="bg-gray-500 text-white px-5 py-3 rounded-md hover:bg-gray-600 transition hidden"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
+
+            <div class="flex flex-wrap gap-4 items-end mb-4">
+              <div>
+                <label for="filtroMes" class="block mb-1 text-sm">Mês</label>
+                <select id="filtroMes" class="border p-2 rounded">
+                  <option value="">Todos</option>
+                  <option value="01">Janeiro</option>
+                  <option value="02">Fevereiro</option>
+                  <option value="03">Março</option>
+                  <option value="04">Abril</option>
+                  <option value="05">Maio</option>
+                  <option value="06">Junho</option>
+                  <option value="07">Julho</option>
+                  <option value="08">Agosto</option>
+                  <option value="09">Setembro</option>
+                  <option value="10">Outubro</option>
+                  <option value="11">Novembro</option>
+                  <option value="12">Dezembro</option>
+                </select>
+              </div>
+              <div>
+                <label for="filtroAno" class="block mb-1 text-sm">Ano</label>
+                <input
+                  type="number"
+                  id="filtroAno"
+                  class="border p-2 rounded"
+                  placeholder="2025"
+                  min="2000"
+                  max="2099"
+                />
+              </div>
+              <button
+                onclick="aplicarFiltroData()"
+                class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
+              >
+                Filtrar
+              </button>
+              <button
+                onclick="limparFiltroData()"
+                class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 transition"
+              >
+                Limpar
+              </button>
+            </div>
+
+            <!-- 4. Histórico de Gastos -->
+            <div
+              class="bg-white p-6 rounded-xl shadow-md flex flex-col max-h-[300px] overflow-y-auto"
+            >
+              <h2
+                class="text-xl font-semibold mb-4 border-b pb-2 text-blue-700"
+              >
+                4. Histórico de Gastos
+              </h2>
+              <ul id="listaGastos" class="space-y-3"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
